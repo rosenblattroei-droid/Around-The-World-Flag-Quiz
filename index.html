@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 World Flags Quiz</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f59e0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flags Quiz">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;background:#030712;color:#f9fafb;font-family:'Nunito',sans-serif;overflow:hidden;}
+
+.screen{display:none;width:100%;height:100dvh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── HOME ── */
+#home{overflow-y:auto;align-items:center;padding:1.2rem 1rem 2rem;gap:.5rem;}
+.logo{display:flex;align-items:center;gap:.8rem;margin-bottom:.4rem;}
+.logo-icon{font-size:2.2rem;}
+.logo-title{font-family:'Bebas Neue',cursive;font-size:2.1rem;letter-spacing:.08em;background:linear-gradient(135deg,#f59e0b 0%,#fbbf24 45%,#10b981 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.logo-sub{font-size:.6rem;color:#6b7280;letter-spacing:.22em;text-transform:uppercase;}
+.section-lbl{width:100%;max-width:520px;font-size:.58rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#4b5563;padding:.3rem 0 .1rem;border-bottom:1px solid #111827;margin-bottom:.1rem;}
+.lvl-list{display:flex;flex-direction:column;gap:.38rem;width:100%;max-width:520px;}
+.lvl-row{background:#0f172a;border:1px solid #1e293b;border-radius:11px;padding:.6rem .85rem;cursor:pointer;display:flex;align-items:center;gap:.65rem;transition:border-color .18s,transform .18s,box-shadow .18s;position:relative;overflow:hidden;}
+.lvl-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--lc,#f59e0b);border-radius:3px 0 0 3px;opacity:0;transition:opacity .18s;}
+.lvl-row:hover{border-color:var(--lc,#f59e0b);transform:translateX(4px);box-shadow:0 4px 20px rgba(0,0,0,.5);}
+.lvl-row:hover::before{opacity:1;}
+.lvl-row[data-l="1"]{--lc:#4ade80;}.lvl-row[data-l="2"]{--lc:#60a5fa;}
+.lvl-row[data-l="3"]{--lc:#f59e0b;}.lvl-row[data-l="4"]{--lc:#f97316;}
+.lvl-row[data-l="5"]{--lc:#ef4444;}.lvl-row[data-l="6"]{--lc:#e879f9;}.lvl-row[data-l="7"]{--lc:#38bdf8;}.lvl-row[data-l="8"]{--lc:#f59e0b;}.lvl-row[data-l="b"]{--lc:#a855f7;}
+/* locked row */
+.lvl-row.locked{opacity:.45;cursor:not-allowed;pointer-events:none;}
+.lvl-row.locked::after{content:'🔒';position:absolute;right:.8rem;top:50%;transform:translateY(-50%);font-size:1rem;}
+.lvl-icon{font-size:1.25rem;width:28px;text-align:center;flex-shrink:0;}
+.lvl-info{flex:1;min-width:0;}
+.lvl-name{font-family:'Bebas Neue',cursive;font-size:.98rem;letter-spacing:.05em;color:var(--lc,#f9fafb);}
+.lvl-desc{font-size:.63rem;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lvl-meta{display:flex;flex-direction:column;align-items:flex-end;gap:.12rem;flex-shrink:0;}
+.lvl-badge{font-size:.54rem;font-weight:800;padding:.08rem .35rem;border-radius:20px;border:1px solid var(--lc,#f59e0b);color:var(--lc,#f59e0b);letter-spacing:.06em;text-transform:uppercase;}
+.lvl-count{font-size:.6rem;color:#6b7280;font-weight:600;}
+.lvl-stars{font-size:.65rem;}
+.lvl-bonus-chip{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-size:.5rem;font-weight:800;padding:.06rem .3rem;border-radius:99px;letter-spacing:.08em;text-transform:uppercase;}
+.lvl-arrow{color:#374151;font-size:.85rem;margin-left:.15rem;}
+/* unlock badge */
+.unlock-badge{font-size:.55rem;font-weight:800;padding:.08rem .35rem;border-radius:20px;background:rgba(16,185,129,.15);border:1px solid #10b981;color:#6ee7b7;letter-spacing:.04em;}
+
+/* ── QUIZ ── */
+#quiz{overflow:hidden;}
+.quiz-wrap{display:flex;flex-direction:column;height:100%;padding:.75rem .9rem .45rem;gap:.38rem;}
+.top-bar{display:flex;align-items:center;gap:.55rem;flex-shrink:0;}
+.back-btn{background:#0f172a;border:1px solid #1e293b;color:#f9fafb;padding:.26rem .6rem;border-radius:7px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.7rem;flex-shrink:0;transition:background .15s;}
+.back-btn:hover{background:#1e293b;}
+.level-tag{font-family:'Bebas Neue',cursive;font-size:.92rem;letter-spacing:.06em;color:#f59e0b;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.score-wrap{text-align:right;flex-shrink:0;}
+.score-num{font-family:'Bebas Neue',cursive;font-size:1.45rem;color:#fbbf24;line-height:1;}
+.score-lbl{font-size:.54rem;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;}
+
+/* lives */
+.lives-row{display:flex;align-items:center;gap:.25rem;flex-shrink:0;}
+.heart{font-size:1.15rem;transition:transform .25s,opacity .3s,filter .3s;display:inline-block;}
+.heart.lost{opacity:.15;transform:scale(.75);filter:grayscale(1);}
+.lives-lbl{font-size:.56rem;color:#6b7280;letter-spacing:.08em;text-transform:uppercase;margin-left:.2rem;}
+
+.prog-row{display:flex;align-items:center;gap:.45rem;flex-shrink:0;}
+.prog-track{flex:1;height:5px;background:#0f172a;border-radius:99px;overflow:hidden;border:1px solid #1e293b;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#f59e0b);border-radius:99px;transition:width .4s ease;}
+.prog-txt{font-size:.6rem;color:#6b7280;font-weight:700;flex-shrink:0;min-width:30px;text-align:right;}
+
+/* flag */
+.flag-wrap{flex-shrink:0;display:flex;justify-content:center;}
+.flag-box{width:min(380px,88vw);aspect-ratio:3/2;border-radius:11px;border:2px solid #1e293b;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.7);background:#0f172a;display:flex;align-items:center;justify-content:center;position:relative;}
+.flag-box img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .3s ease;}
+.flag-box img.hide{opacity:0;}
+.flag-box img.show{opacity:1;}
+.flag-loader{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;}
+.flag-spinner{width:28px;height:28px;border:3px solid #1e293b;border-top-color:#f59e0b;border-radius:50%;animation:spin .7s linear infinite;}
+.flag-err{font-size:.68rem;color:#4b5563;text-align:center;padding:.5rem;}
+
+.q-text{font-size:.77rem;font-weight:700;color:#6b7280;text-align:center;flex-shrink:0;}
+
+/* options */
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;flex-shrink:0;}
+.opt-btn{background:#0f172a;border:2px solid #1e293b;color:#f9fafb;padding:.55rem .7rem;border-radius:9px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:700;text-align:left;display:flex;align-items:center;gap:.4rem;line-height:1.2;transition:border-color .15s,background .15s,color .15s,transform .15s;}
+.opt-btn:hover:not(:disabled){border-color:#3b82f6;transform:scale(1.02);}
+.opt-btn.correct{background:rgba(16,185,129,.13);border-color:#10b981;color:#6ee7b7;}
+.opt-btn.wrong{background:rgba(239,68,68,.11);border-color:#ef4444;color:#fca5a5;}
+.opt-btn:disabled{cursor:default;}
+.opt-letter{width:20px;height:20px;border-radius:4px;flex-shrink:0;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;}
+.opt-btn.correct .opt-letter{background:rgba(16,185,129,.25);}
+.opt-btn.wrong .opt-letter{background:rgba(239,68,68,.22);}
+
+.feedback{flex-shrink:0;border-radius:7px;padding:.4rem .65rem;text-align:center;font-weight:800;font-size:.77rem;min-height:28px;opacity:0;transition:opacity .18s;pointer-events:none;}
+.feedback.show{opacity:1;}
+.feedback.ok{background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.22);}
+.feedback.fail{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.22);}
+
+/* ── GAME OVER overlay ── */
+#gameOver{display:none;position:fixed;inset:0;z-index:100;background:rgba(3,7,18,.93);backdrop-filter:blur(8px);flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.65rem;padding:2rem;}
+#gameOver.show{display:flex;animation:fadeUp .3s ease;}
+.go-icon{font-size:3.8rem;}
+.go-title{font-family:'Bebas Neue',cursive;font-size:clamp(2.2rem,9vw,3.2rem);letter-spacing:.06em;color:#ef4444;}
+.go-sub{font-size:.82rem;color:#9ca3af;font-weight:600;line-height:1.5;max-width:280px;}
+.go-score-wrap{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:.8rem 1.8rem;margin:.2rem 0;}
+.go-score{font-family:'Bebas Neue',cursive;font-size:clamp(2.5rem,11vw,4rem);color:#fbbf24;line-height:1;}
+.go-score-lbl{font-size:.65rem;color:#6b7280;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.go-hearts{font-size:1.4rem;letter-spacing:.3em;margin:.1rem 0;}
+.go-btns{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:center;margin-top:.3rem;}
+
+/* ── RESULTS ── */
+#results{align-items:center;justify-content:center;text-align:center;padding:2rem;gap:.5rem;}
+.res-emoji{font-size:3.6rem;}
+.res-title{font-family:'Bebas Neue',cursive;font-size:clamp(1.8rem,7vw,2.8rem);letter-spacing:.05em;background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.res-score{font-family:'Bebas Neue',cursive;font-size:clamp(3.5rem,13vw,5.5rem);line-height:1;}
+.res-frac{font-size:.8rem;color:#6b7280;font-weight:700;}
+.res-stars{font-size:1.5rem;letter-spacing:.18em;margin:.1rem 0;}
+.res-pct{font-size:.88rem;color:#6b7280;font-weight:700;}
+.res-btns{display:flex;gap:.65rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem;}
+.btn-primary{background:linear-gradient(135deg,#f59e0b,#d97706);color:#030712;border:none;padding:.68rem 1.4rem;border-radius:9px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.86rem;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(245,158,11,.3);}
+.btn-secondary{background:#0f172a;color:#f9fafb;border:2px solid #1e293b;padding:.68rem 1.4rem;border-radius:9px;font-family:'Nunito',sans-serif;font-weight:800;font-size:.86rem;cursor:pointer;transition:transform .15s,border-color .15s;}
+.btn-secondary:hover{border-color:#6b7280;transform:translateY(-2px);}
+
+/* ── Animations ── */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{transform:scale(.5);opacity:0}75%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes glow{0%,100%{box-shadow:0 10px 40px rgba(0,0,0,.7)}50%{box-shadow:0 10px 40px rgba(16,185,129,.4),0 0 0 3px rgba(16,185,129,.2)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes heartPop{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(.75);opacity:.15;filter:grayscale(1)}}
+
+#home.active{animation:fadeUp .35s ease;}
+#results.active{animation:fadeUp .35s ease;}
+.pop{animation:popIn .25s cubic-bezier(.34,1.56,.64,1) both;}
+.do-bump{animation:bump .24s ease;}
+.do-glow{animation:glow .5s ease;}
+.do-shake{animation:shake .33s ease;}
+
+@media(max-width:370px){.opts-grid{grid-template-columns:1fr;}}
+
+/* ── LOGIN ── */
+#login{align-items:center;justify-content:center;padding:2rem;gap:1rem;text-align:center;}
+.login-logo{font-size:3rem;}
+.login-title{font-family:'Bebas Neue',cursive;font-size:2rem;letter-spacing:.08em;background:linear-gradient(135deg,#f59e0b,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.login-sub{font-size:.72rem;color:#6b7280;margin-top:-.3rem;}
+.login-box{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:1.4rem 1.6rem;width:100%;max-width:340px;display:flex;flex-direction:column;gap:.75rem;}
+.login-lbl{font-size:.65rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6b7280;text-align:left;}
+.login-input{background:#030712;border:2px solid #1e293b;border-radius:8px;padding:.6rem .85rem;color:#f9fafb;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:700;outline:none;transition:border-color .18s;width:100%;}
+.login-input:focus{border-color:#f59e0b;}
+.login-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#030712;border:none;border-radius:9px;padding:.7rem;font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;cursor:pointer;transition:transform .15s,box-shadow .15s;width:100%;}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(245,158,11,.3);}
+.login-err{font-size:.7rem;color:#fca5a5;min-height:16px;text-align:center;}
+.user-chip{display:flex;align-items:center;gap:.4rem;background:#0f172a;border:1px solid #1e293b;border-radius:99px;padding:.18rem .55rem .18rem .35rem;cursor:pointer;transition:border-color .18s;flex-shrink:0;}
+.user-chip:hover{border-color:#f59e0b;}
+.user-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#10b981);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:#030712;}
+.user-name{font-size:.65rem;font-weight:700;color:#d1d5db;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="screen active">
+  <div class="login-logo">🌍</div>
+  <div class="login-title">FLAGS QUIZ</div>
+  <div class="login-sub">Enter your name to track your progress</div>
+  <div class="login-box">
+    <div class="login-lbl">Your Name</div>
+    <input class="login-input" id="loginInput" type="text" placeholder="e.g. John" maxlength="20" autocomplete="off"/>
+    <div class="login-err" id="loginErr"></div>
+    <button class="login-btn" id="loginBtn">▶ Start Playing</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="logo" style="width:100%;max-width:520px;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:.8rem;">
+      <span class="logo-icon">🌍</span>
+      <div>
+        <div class="logo-title">FLAGS QUIZ</div>
+        <div class="logo-sub">Real flag photos · 195 countries · 50 US states</div>
+      </div>
+    </div>
+    <div class="user-chip" id="userChip" title="Switch user">
+      <div class="user-avatar" id="userAvatar"></div>
+      <div class="user-name" id="userNameDisplay"></div>
+    </div>
+  </div>
+  <div class="section-lbl">World Levels</div>
+  <div class="lvl-list" id="worldList"></div>
+  <div class="section-lbl" style="margin-top:.35rem">Bonus</div>
+  <div class="lvl-list" id="bonusList"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-wrap">
+    <div class="top-bar">
+      <button class="back-btn" id="backBtn">← Back</button>
+      <div class="level-tag" id="levelTag"></div>
+      <div class="score-wrap">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-lbl">Score</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div class="lives-row">
+        <span class="heart" id="h1">❤️</span>
+        <span class="heart" id="h2">❤️</span>
+        <span class="heart" id="h3">❤️</span>
+        <span class="lives-lbl">lives</span>
+      </div>
+      <div class="prog-row" style="flex:1;margin-left:.6rem;">
+        <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+        <div class="prog-txt" id="progTxt">1/20</div>
+      </div>
+    </div>
+    <div class="flag-wrap">
+      <div class="flag-box" id="flagBox">
+        <div class="flag-loader" id="flagLoader"><div class="flag-spinner"></div></div>
+        <img id="flagImg" class="hide" alt="flag" />
+      </div>
+    </div>
+    <div class="q-text" id="qText">Which country does this flag belong to?</div>
+    <div class="opts-grid" id="optsGrid"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+</div>
+
+<!-- GAME OVER overlay -->
+<div id="gameOver">
+  <div class="go-icon">💔</div>
+  <div class="go-title">GAME OVER</div>
+  <div class="go-sub" id="goMsg">You ran out of lives! Pass this level to unlock the next one.</div>
+  <div class="go-score-wrap">
+    <div class="go-score" id="goScore">0</div>
+    <div class="go-score-lbl">Score before failing</div>
+  </div>
+  <div class="go-hearts">🖤🖤🖤</div>
+  <div class="go-btns">
+    <button class="btn-primary" id="goRetry">🔄 Try Again</button>
+    <button class="btn-secondary" id="goHome">🏠 All Levels</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="res-emoji" id="resEmoji"></div>
+  <div class="res-title" id="resTitle"></div>
+  <div class="res-score" id="resScore"></div>
+  <div class="res-frac" id="resFrac"></div>
+  <div class="res-stars" id="resStars"></div>
+  <div class="res-pct" id="resPct"></div>
+  <div id="unlockMsg" style="display:none;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:8px;padding:.55rem 1rem;font-size:.78rem;font-weight:700;color:#6ee7b7;"></div>
+  <div class="res-btns">
+    <button class="btn-primary" id="nextLvlBtn" style="display:none">▶ Next Level</button>
+    <button class="btn-primary" id="retryBtn">🔄 Try Again</button>
+    <button class="btn-secondary" id="homeBtn2">🏠 All Levels</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════
+// DATA
+// ══════════════════════
+const LEVELS = {
+  1:[
+    {c:"fr",n:"France"},{c:"es",n:"Spain"},{c:"us",n:"United States"},
+    {c:"tr",n:"Turkey"},{c:"it",n:"Italy"},{c:"mx",n:"Mexico"},
+    {c:"gb",n:"United Kingdom"},{c:"de",n:"Germany"},{c:"jp",n:"Japan"},
+    {c:"gr",n:"Greece"},{c:"th",n:"Thailand"},{c:"cn",n:"China"},
+    {c:"at",n:"Austria"},{c:"sa",n:"Saudi Arabia"},{c:"my",n:"Malaysia"},
+    {c:"ae",n:"United Arab Emirates"},{c:"ca",n:"Canada"},{c:"nl",n:"Netherlands"},
+    {c:"pl",n:"Poland"},{c:"pt",n:"Portugal"},{c:"hr",n:"Croatia"},
+    {c:"hu",n:"Hungary"},{c:"kr",n:"South Korea"},{c:"sg",n:"Singapore"},
+    {c:"vn",n:"Vietnam"}
+  ],
+  2:[
+    {c:"ch",n:"Switzerland"},{c:"ma",n:"Morocco"},{c:"eg",n:"Egypt"},
+    {c:"do",n:"Dominican Republic"},{c:"cz",n:"Czechia"},{c:"ie",n:"Ireland"},
+    {c:"dk",n:"Denmark"},{c:"se",n:"Sweden"},{c:"be",n:"Belgium"},
+    {c:"no",n:"Norway"},{c:"fi",n:"Finland"},{c:"ph",n:"Philippines"},
+    {c:"za",n:"South Africa"},{c:"br",n:"Brazil"},{c:"ar",n:"Argentina"},
+    {c:"cl",n:"Chile"},{c:"pe",n:"Peru"},{c:"co",n:"Colombia"},
+    {c:"in",n:"India"},{c:"il",n:"Israel"},{c:"jo",n:"Jordan"},
+    {c:"is",n:"Iceland"},{c:"au",n:"Australia"},{c:"nz",n:"New Zealand"},
+    {c:"tn",n:"Tunisia"}
+  ],
+
+  3:[
+    {c:"bg",n:"Bulgaria"},{c:"ro",n:"Romania"},{c:"sk",n:"Slovakia"},
+    {c:"si",n:"Slovenia"},{c:"ee",n:"Estonia"},{c:"lv",n:"Latvia"},
+    {c:"lt",n:"Lithuania"},{c:"al",n:"Albania"},{c:"me",n:"Montenegro"},
+    {c:"rs",n:"Serbia"},{c:"ba",n:"Bosnia and Herzegovina"},{c:"mk",n:"North Macedonia"},
+    {c:"ge",n:"Georgia"},{c:"am",n:"Armenia"},{c:"kz",n:"Kazakhstan"},
+    {c:"uz",n:"Uzbekistan"},{c:"az",n:"Azerbaijan"},{c:"np",n:"Nepal"},
+    {c:"lk",n:"Sri Lanka"},{c:"kh",n:"Cambodia"},{c:"la",n:"Laos"},
+    {c:"mm",n:"Myanmar"},{c:"mn",n:"Mongolia"},{c:"ke",n:"Kenya"},
+    {c:"tz",n:"Tanzania"},{c:"na",n:"Namibia"}
+  ],
+  4:[
+    {c:"bw",n:"Botswana"},{c:"zw",n:"Zimbabwe"},{c:"zm",n:"Zambia"},
+    {c:"mg",n:"Madagascar"},{c:"mu",n:"Mauritius"},{c:"sc",n:"Seychelles"},
+    {c:"fj",n:"Fiji"},{c:"ws",n:"Samoa"},{c:"to",n:"Tonga"},
+    {c:"pa",n:"Panama"},{c:"cr",n:"Costa Rica"},{c:"gt",n:"Guatemala"},
+    {c:"sv",n:"El Salvador"},{c:"hn",n:"Honduras"},{c:"ni",n:"Nicaragua"},
+    {c:"py",n:"Paraguay"},{c:"uy",n:"Uruguay"},{c:"bo",n:"Bolivia"},
+    {c:"ec",n:"Ecuador"},{c:"ve",n:"Venezuela"},{c:"qa",n:"Qatar"},
+    {c:"bh",n:"Bahrain"},{c:"om",n:"Oman"},{c:"kw",n:"Kuwait"}
+  ],
+  5:[
+    {c:"lb",n:"Lebanon"},{c:"cy",n:"Cyprus"},{c:"md",n:"Moldova"},
+    {c:"by",n:"Belarus"},{c:"ua",n:"Ukraine"},{c:"ru",n:"Russia"},
+    {c:"ir",n:"Iran"},{c:"iq",n:"Iraq"},{c:"pk",n:"Pakistan"},
+    {c:"bd",n:"Bangladesh"},{c:"af",n:"Afghanistan"},{c:"ye",n:"Yemen"},
+    {c:"sd",n:"Sudan"},{c:"ss",n:"South Sudan"},{c:"et",n:"Ethiopia"},
+    {c:"er",n:"Eritrea"},{c:"so",n:"Somalia"},{c:"dj",n:"Djibouti"},
+    {c:"td",n:"Chad"},{c:"ne",n:"Niger"},{c:"ml",n:"Mali"},
+    {c:"bf",n:"Burkina Faso"},{c:"mr",n:"Mauritania"},{c:"sn",n:"Senegal"},
+    {c:"gm",n:"Gambia"}
+  ],
+  6:[
+    {c:"gn",n:"Guinea"},{c:"gw",n:"Guinea-Bissau"},{c:"sl",n:"Sierra Leone"},
+    {c:"lr",n:"Liberia"},{c:"ci",n:"Côte d'Ivoire"},{c:"gh",n:"Ghana"},
+    {c:"tg",n:"Togo"},{c:"bj",n:"Benin"},{c:"ng",n:"Nigeria"},
+    {c:"cm",n:"Cameroon"},{c:"cf",n:"Central African Republic"},{c:"ga",n:"Gabon"},
+    {c:"gq",n:"Equatorial Guinea"},{c:"cg",n:"Republic of the Congo"},{c:"cd",n:"DR Congo"},
+    {c:"ao",n:"Angola"},{c:"mz",n:"Mozambique"},{c:"mw",n:"Malawi"},
+    {c:"ls",n:"Lesotho"},{c:"sz",n:"Eswatini"},{c:"rw",n:"Rwanda"},
+    {c:"bi",n:"Burundi"},{c:"km",n:"Comoros"},{c:"st",n:"São Tomé and Príncipe"},
+    {c:"cv",n:"Cape Verde"}
+  ],
+  7:[
+    {c:"ad",n:"Andorra"},{c:"lu",n:"Luxembourg"},{c:"mt",n:"Malta"},
+    {c:"sm",n:"San Marino"},{c:"mc",n:"Monaco"},{c:"li",n:"Liechtenstein"},
+    {c:"va",n:"Vatican City"},{c:"ag",n:"Antigua and Barbuda"},{c:"bs",n:"Bahamas"},
+    {c:"bb",n:"Barbados"},{c:"lc",n:"Saint Lucia"},{c:"vc",n:"Saint Vincent and the Grenadines"},
+    {c:"gd",n:"Grenada"},{c:"dm",n:"Dominica"},{c:"kn",n:"Saint Kitts and Nevis"},
+    {c:"bz",n:"Belize"},{c:"gy",n:"Guyana"},{c:"sr",n:"Suriname"},
+    {c:"ki",n:"Kiribati"},{c:"nr",n:"Nauru"},{c:"tv",n:"Tuvalu"},
+    {c:"pw",n:"Palau"},{c:"mh",n:"Marshall Islands"},{c:"fm",n:"Micronesia"},
+    {c:"sb",n:"Solomon Islands"}
+  ],
+  8:[
+    {c:"sb",n:"Solomon Islands"},{c:"vu",n:"Vanuatu"},{c:"tl",n:"Timor-Leste"},
+    {c:"pg",n:"Papua New Guinea"},{c:"kp",n:"North Korea"},{c:"tm",n:"Turkmenistan"},
+    {c:"tj",n:"Tajikistan"},{c:"kg",n:"Kyrgyzstan"},{c:"bt",n:"Bhutan"},
+    {c:"bn",n:"Brunei"},{c:"mv",n:"Maldives"},{c:"qa",n:"Qatar"},
+    {c:"bh",n:"Bahrain"},{c:"om",n:"Oman"},{c:"kw",n:"Kuwait"},
+    {c:"ly",n:"Libya"},{c:"sy",n:"Syria"},{c:"ht",n:"Haiti"},
+    {c:"cu",n:"Cuba"},{c:"tt",n:"Trinidad and Tobago"},{c:"gy",n:"Guyana"}
+  ]
+};
+
+// US state flags from Wikipedia via Wikimedia (reliable CDN)
+
+// Wikimedia path prefixes (first two chars of MD5 of filename)
+// US state flags — flagpedia.net
+const STATE_IMG = {
+  AL:"https://flagpedia.net/data/us/w320/al.png",
+  AK:"https://flagpedia.net/data/us/w320/ak.png",
+  AZ:"https://flagpedia.net/data/us/w320/az.png",
+  AR:"https://flagpedia.net/data/us/w320/ar.png",
+  CA:"https://flagpedia.net/data/us/w320/ca.png",
+  CO:"https://flagpedia.net/data/us/w320/co.png",
+  CT:"https://flagpedia.net/data/us/w320/ct.png",
+  DE:"https://flagpedia.net/data/us/w320/de.png",
+  FL:"https://flagpedia.net/data/us/w320/fl.png",
+  GA:"https://flagpedia.net/data/us/w320/ga.png",
+  HI:"https://flagpedia.net/data/us/w320/hi.png",
+  ID:"https://flagpedia.net/data/us/w320/id.png",
+  IL:"https://flagpedia.net/data/us/w320/il.png",
+  IN:"https://flagpedia.net/data/us/w320/in.png",
+  IA:"https://flagpedia.net/data/us/w320/ia.png",
+  KS:"https://flagpedia.net/data/us/w320/ks.png",
+  KY:"https://flagpedia.net/data/us/w320/ky.png",
+  LA:"https://flagpedia.net/data/us/w320/la.png",
+  ME:"https://flagpedia.net/data/us/w320/me.png",
+  MD:"https://flagpedia.net/data/us/w320/md.png",
+  MA:"https://flagpedia.net/data/us/w320/ma.png",
+  MI:"https://flagpedia.net/data/us/w320/mi.png",
+  MN:"https://flagpedia.net/data/us/w320/mn.png",
+  MS:"https://flagpedia.net/data/us/w320/ms.png",
+  MO:"https://flagpedia.net/data/us/w320/mo.png",
+  MT:"https://flagpedia.net/data/us/w320/mt.png",
+  NE:"https://flagpedia.net/data/us/w320/ne.png",
+  NV:"https://flagpedia.net/data/us/w320/nv.png",
+  NH:"https://flagpedia.net/data/us/w320/nh.png",
+  NJ:"https://flagpedia.net/data/us/w320/nj.png",
+  NM:"https://flagpedia.net/data/us/w320/nm.png",
+  NY:"https://flagpedia.net/data/us/w320/ny.png",
+  NC:"https://flagpedia.net/data/us/w320/nc.png",
+  ND:"https://flagpedia.net/data/us/w320/nd.png",
+  OH:"https://flagpedia.net/data/us/w320/oh.png",
+  OK:"https://flagpedia.net/data/us/w320/ok.png",
+  OR:"https://flagpedia.net/data/us/w320/or.png",
+  PA:"https://flagpedia.net/data/us/w320/pa.png",
+  RI:"https://flagpedia.net/data/us/w320/ri.png",
+  SC:"https://flagpedia.net/data/us/w320/sc.png",
+  SD:"https://flagpedia.net/data/us/w320/sd.png",
+  TN:"https://flagpedia.net/data/us/w320/tn.png",
+  TX:"https://flagpedia.net/data/us/w320/tx.png",
+  UT:"https://flagpedia.net/data/us/w320/ut.png",
+  VT:"https://flagpedia.net/data/us/w320/vt.png",
+  VA:"https://flagpedia.net/data/us/w320/va.png",
+  WA:"https://flagpedia.net/data/us/w320/wa.png",
+  WV:"https://flagpedia.net/data/us/w320/wv.png",
+  WI:"https://flagpedia.net/data/us/w320/wi.png",
+  WY:"https://flagpedia.net/data/us/w320/wy.png"
+};
+
+const US_STATES = [
+  {n:"Alabama",ab:"AL"},{n:"Alaska",ab:"AK"},{n:"Arizona",ab:"AZ"},
+  {n:"Arkansas",ab:"AR"},{n:"California",ab:"CA"},{n:"Colorado",ab:"CO"},
+  {n:"Connecticut",ab:"CT"},{n:"Delaware",ab:"DE"},{n:"Florida",ab:"FL"},
+  {n:"Georgia",ab:"GA"},{n:"Hawaii",ab:"HI"},{n:"Idaho",ab:"ID"},
+  {n:"Illinois",ab:"IL"},{n:"Indiana",ab:"IN"},{n:"Iowa",ab:"IA"},
+  {n:"Kansas",ab:"KS"},{n:"Kentucky",ab:"KY"},{n:"Louisiana",ab:"LA"},
+  {n:"Maine",ab:"ME"},{n:"Maryland",ab:"MD"},{n:"Massachusetts",ab:"MA"},
+  {n:"Michigan",ab:"MI"},{n:"Minnesota",ab:"MN"},{n:"Mississippi",ab:"MS"},
+  {n:"Missouri",ab:"MO"},{n:"Montana",ab:"MT"},{n:"Nebraska",ab:"NE"},
+  {n:"Nevada",ab:"NV"},{n:"New Hampshire",ab:"NH"},{n:"New Jersey",ab:"NJ"},
+  {n:"New Mexico",ab:"NM"},{n:"New York",ab:"NY"},{n:"North Carolina",ab:"NC"},
+  {n:"North Dakota",ab:"ND"},{n:"Ohio",ab:"OH"},{n:"Oklahoma",ab:"OK"},
+  {n:"Oregon",ab:"OR"},{n:"Pennsylvania",ab:"PA"},{n:"Rhode Island",ab:"RI"},
+  {n:"South Carolina",ab:"SC"},{n:"South Dakota",ab:"SD"},{n:"Tennessee",ab:"TN"},
+  {n:"Texas",ab:"TX"},{n:"Utah",ab:"UT"},{n:"Vermont",ab:"VT"},
+  {n:"Virginia",ab:"VA"},{n:"Washington",ab:"WA"},{n:"West Virginia",ab:"WV"},
+  {n:"Wisconsin",ab:"WI"},{n:"Wyoming",ab:"WY"}
+];
+
+const WORLD_META = [
+  {id:1,name:"Starter",      desc:"Top tourist destinations",     icon:"🌱",diff:"Easy",   stars:1},
+  {id:2,name:"Explorer",     desc:"Well-known nations",           icon:"🧭",diff:"Medium", stars:2},
+  {id:3,name:"Globetrotter", desc:"Recognisable, less common",    icon:"✈️",diff:"Hard",   stars:3},
+  {id:4,name:"Expert",       desc:"Challenging flags",            icon:"🎯",diff:"Expert", stars:4},
+  {id:5,name:"Master",       desc:"Harder & obscure nations",     icon:"👑",diff:"Master", stars:5},
+  {id:6,name:"Legend",       desc:"African nations deep dive",    icon:"🌍",diff:"Legend", stars:6},
+  {id:7,name:"Ultimate",     desc:"Microstates & tiny islands",   icon:"💎",diff:"Ultimate",stars:7},
+  {id:8,name:"Champion",     desc:"The rarest flags on Earth",    icon:"🔥",diff:"Champion",stars:8},
+];
+const BONUS_META = [{id:"b",name:"US States",desc:"All 50 state flags",icon:"🦅",diff:"Bonus",stars:0,bonus:true}];
+
+// ══════════════════════
+// USER & STORAGE SYSTEM
+// ══════════════════════
+let currentUser = null;
+
+function userKey(name){ return 'flagsUser_' + name.toLowerCase().trim(); }
+function allUsersKey(){ return 'flagsAllUsers'; }
+
+function getAllUsers(){
+  try{ return JSON.parse(localStorage.getItem(allUsersKey())||'[]'); }catch(e){ return []; }
+}
+function saveAllUsers(arr){
+  try{ localStorage.setItem(allUsersKey(), JSON.stringify(arr)); }catch(e){}
+}
+function loadUser(name){
+  try{ return JSON.parse(localStorage.getItem(userKey(name))||'null'); }catch(e){ return null; }
+}
+function saveUser(data){
+  try{ localStorage.setItem(userKey(data.name), JSON.stringify(data)); }catch(e){}
+  // keep master list updated
+  const all = getAllUsers();
+  if(!all.includes(data.name)) { all.push(data.name); saveAllUsers(all); }
+}
+function createUser(name){
+  return { name, unlocked:[1,"b"], levelBest:{}, lastPlayed: Date.now() };
+}
+function loginUser(name){
+  name = name.trim();
+  let data = loadUser(name);
+  if(!data) data = createUser(name);
+  data.lastPlayed = Date.now();
+  saveUser(data);
+  currentUser = data;
+}
+function recordLevelComplete(levelId, score, total){
+  if(!currentUser) return;
+  const pct = Math.round(score/total*100);
+  // Save best score
+  if(!currentUser.levelBest[levelId] || pct > currentUser.levelBest[levelId].pct){
+    currentUser.levelBest[levelId] = { pct, score, total, date: Date.now() };
+  }
+  // Unlock next
+  if(typeof levelId === 'number'){
+    const next = levelId + 1;
+    if(next <= 8 && !currentUser.unlocked.includes(next)) currentUser.unlocked.push(next);
+  }
+  currentUser.lastPlayed = Date.now();
+  saveUser(currentUser);
+}
+
+// ── Unlock helpers ──
+function loadUnlocked(){
+  if(currentUser) return new Set(currentUser.unlocked);
+  return new Set([1,"b"]);
+}
+function saveUnlocked(s){
+  if(currentUser){ currentUser.unlocked = [...s]; saveUser(currentUser); }
+}
+
+// ── Game state ──
+let curLevel=null, curPool=[], curQs=[], curIdx=0, score=0, answered=false;
+let lives=3, MAX_LIVES=3;
+let unlockedLevels = new Set([1,"b"]);
+
+// ── Login logic ──
+function doLogin(){
+  const name = document.getElementById('loginInput').value.trim();
+  if(!name){ document.getElementById('loginErr').textContent='Please enter your name.'; return; }
+  loginUser(name);
+  unlockedLevels = loadUnlocked();
+  unlockedLevels.add(1); unlockedLevels.add("b");
+  document.getElementById('userNameDisplay').textContent = currentUser.name;
+  document.getElementById('userAvatar').textContent = currentUser.name[0].toUpperCase();
+  buildHome();
+  showScreen('home');
+}
+document.getElementById('loginBtn').addEventListener('click', doLogin);
+document.getElementById('loginInput').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('userChip').addEventListener('click', ()=>{
+  document.getElementById('loginInput').value = '';
+  document.getElementById('loginErr').textContent = '';
+  showScreen('login');
+});
+
+// ── Helpers ──
+function shuffle(a){
+  const r=[...a];
+  for(let i=r.length-1;i>0;i--){const j=0|Math.random()*(i+1);[r[i],r[j]]=[r[j],r[i]];}
+  return r;
+}
+function flagUrl(c){ return `https://flagcdn.com/w320/${c}.png`; }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const go=document.getElementById('gameOver');
+  go.classList.remove('show');
+  if(id!=='gameOver') document.getElementById(id).classList.add('active');
+  else go.classList.add('show');
+}
+
+// ── Build home ──
+function buildHome(){
+  unlockedLevels = loadUnlocked();
+  unlockedLevels.add(1); unlockedLevels.add("b");
+  document.getElementById('worldList').innerHTML='';
+  document.getElementById('bonusList').innerHTML='';
+  WORLD_META.forEach(lv=>document.getElementById('worldList').appendChild(makeRow(lv,LEVELS[lv.id].length)));
+  BONUS_META.forEach(lv=>document.getElementById('bonusList').appendChild(makeRow(lv,US_STATES.length)));
+}
+
+function makeRow(lv, count){
+  const locked = !unlockedLevels.has(lv.id);
+  const row=document.createElement('div');
+  row.className='lvl-row'+(locked?' locked':'');
+  row.dataset.l=lv.bonus?'b':lv.id;
+
+  let rightSlot;
+  if(lv.bonus){
+    rightSlot=`<span class="lvl-bonus-chip">✨ Bonus</span>`;
+  } else if(!locked && lv.id>1){
+    rightSlot=`<span class="unlock-badge">✓ Unlocked</span>`;
+  } else {
+    rightSlot=`<span class="lvl-stars">${[1,2,3,4,5].map(i=>`<span style="opacity:${i<=lv.stars?1:.18}">⭐</span>`).join('')}</span>`;
+  }
+
+  row.innerHTML=`
+    <div class="lvl-icon">${lv.icon}</div>
+    <div class="lvl-info">
+      <div class="lvl-name">${lv.bonus?'★':`Level ${lv.id}`}: ${lv.name}</div>
+      <div class="lvl-desc">${locked?'🔒 Complete previous level to unlock':lv.desc}</div>
+    </div>
+    <div class="lvl-meta">
+      <span class="lvl-badge">${lv.diff}</span>
+      <span class="lvl-count">${count} flags</span>
+      ${rightSlot}
+    </div>
+    <span class="lvl-arrow">${locked?'':'›'}</span>`;
+  if(!locked) row.addEventListener('click',()=>startLevel(lv.id));
+  return row;
+}
+
+// ── Start level ──
+function startLevel(id){
+  curLevel=[...WORLD_META,...BONUS_META].find(l=>l.id===id);
+  curPool=curLevel.bonus?US_STATES:LEVELS[id];
+  curQs=shuffle([...curPool]);
+  curIdx=0; score=0; answered=false; lives=MAX_LIVES;
+  document.getElementById('levelTag').textContent=`${curLevel.icon} ${curLevel.name}`;
+  document.getElementById('scoreNum').textContent='0';
+  document.getElementById('qText').textContent=
+    curLevel.bonus?'Which US state does this flag belong to?':'Which country does this flag belong to?';
+  updateHearts();
+  showScreen('quiz');
+  showQuestion();
+}
+
+// ── Hearts UI ──
+function updateHearts(){
+  for(let i=1;i<=MAX_LIVES;i++){
+    const h=document.getElementById('h'+i);
+    h.classList.toggle('lost', i>lives);
+  }
+}
+
+function loseHeart(){
+  if(lives>0) lives--;
+  // Animate the heart being lost
+  const h=document.getElementById('h'+Math.max(1,lives+1));
+  if(h){
+    h.style.animation='none'; void h.offsetWidth;
+    h.style.animation='heartPop .4s ease forwards';
+    setTimeout(()=>{ h.style.animation=''; updateHearts(); },400);
+  } else {
+    updateHearts();
+  }
+}
+
+// ── Show question ──
+function showQuestion(){
+  if(curIdx>=curQs.length){showResults(true);return;}
+  answered=false;
+  hideFeedback();
+
+  const q=curQs[curIdx];
+  const total=curQs.length;
+  document.getElementById('progFill').style.width=(curIdx/total*100)+'%';
+  document.getElementById('progTxt').textContent=`${curIdx+1}/${total}`;
+
+  const flagBox=document.getElementById('flagBox');
+  flagBox.classList.remove('do-glow','do-shake');
+
+  if(curLevel.bonus){
+    flagBox.style.background='';
+    flagBox.innerHTML=`
+      <div class="flag-loader" id="flagLoader"><div class="flag-spinner"></div></div>
+      <img id="flagImg" class="hide" alt="flag" />`;
+    const img=document.getElementById('flagImg');
+    const loader=document.getElementById('flagLoader');
+    img.onload=()=>{ loader.style.display='none'; img.classList.remove('hide'); img.classList.add('show'); };
+    img.onerror=()=>{ loader.innerHTML=`<div class="flag-err">${q.n}</div>`; };
+    img.src=STATE_IMG[q.ab];
+    if(curIdx+1<curQs.length){ const pre=new Image(); pre.src=STATE_IMG[curQs[curIdx+1].ab]; }
+  } else {
+    flagBox.style.background='';
+    flagBox.innerHTML=`
+      <div class="flag-loader" id="flagLoader"><div class="flag-spinner"></div></div>
+      <img id="flagImg" class="hide" alt="flag" />`;
+    const img=document.getElementById('flagImg');
+    const loader=document.getElementById('flagLoader');
+    img.onload=()=>{ loader.style.display='none'; img.classList.remove('hide'); img.classList.add('show'); };
+    img.onerror=()=>{ loader.innerHTML=`<div class="flag-err">${q.n}</div>`; };
+    img.src=flagUrl(q.c);
+    if(curIdx+1<curQs.length){ const pre=new Image(); pre.src=flagUrl(curQs[curIdx+1].c); }
+  }
+
+  const wrong=shuffle(curPool.filter(f=>f.n!==q.n)).slice(0,3);
+  const opts=shuffle([q,...wrong]);
+  const grid=document.getElementById('optsGrid');
+  grid.innerHTML='';
+  opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn pop';
+    btn.style.animationDelay=(i*.055)+'s';
+    btn.innerHTML=`<span class="opt-letter">${'ABCD'[i]}</span><span>${opt.n}</span>`;
+    btn.addEventListener('click',()=>pick(btn,opt.n===q.n,q.n));
+    grid.appendChild(btn);
+  });
+}
+
+// ── Pick answer ──
+function pick(btn,correct,rightName){
+  if(answered)return;
+  answered=true;
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.querySelector('span:last-child').textContent===rightName) b.classList.add('correct');
+  });
+  const flagBox=document.getElementById('flagBox');
+
+  if(correct){
+    btn.classList.add('correct');
+    score++;
+    const sn=document.getElementById('scoreNum');
+    sn.textContent=score;
+    sn.classList.remove('do-bump'); void sn.offsetWidth; sn.classList.add('do-bump');
+    flagBox.classList.add('do-glow');
+    showFeedback(true,'✓ Correct!');
+    setTimeout(()=>{curIdx++;showQuestion();},1450);
+  } else {
+    btn.classList.add('wrong');
+    flagBox.classList.add('do-shake');
+    loseHeart();
+    showFeedback(false,`✗ ${rightName}`);
+
+    if(lives<=0){
+      // Game over — can't pass
+      setTimeout(()=>triggerGameOver(),1200);
+    } else {
+      setTimeout(()=>{curIdx++;showQuestion();},1450);
+    }
+  }
+}
+
+function triggerGameOver(){
+  document.getElementById('goScore').textContent=score;
+  document.getElementById('goMsg').textContent=
+    `You ran out of lives on ${curLevel.name}! Pass the level to unlock the next one.`;
+  showScreen('gameOver');
+}
+
+function showFeedback(ok,msg){
+  const f=document.getElementById('feedback');
+  f.className='feedback show '+(ok?'ok':'fail');
+  f.textContent=msg;
+}
+function hideFeedback(){
+  const f=document.getElementById('feedback');
+  f.className='feedback'; f.textContent='';
+}
+
+// ── Results (passed!) ──
+function showResults(passed){
+  const total=curQs.length, pct=Math.round(score/total*100);
+
+  // Save progress + unlock next level
+  let nextId=null;
+  if(passed && lives>0 && !curLevel.bonus){
+    recordLevelComplete(curLevel.id, score, curQs.length);
+    unlockedLevels = loadUnlocked();
+    const nid=curLevel.id+1;
+    if(nid<=8) nextId=nid;
+  } else if(passed && curLevel.bonus){
+    recordLevelComplete('b', score, curQs.length);
+  }
+
+  let emoji,title,color;
+  if(pct>=90){emoji='🏆';title='LEGENDARY!';color='#fbbf24';}
+  else if(pct>=75){emoji='🌟';title='EXCELLENT!';color='#4ade80';}
+  else if(pct>=60){emoji='👍';title='GREAT JOB!';color='#60a5fa';}
+  else if(pct>=40){emoji='📚';title='KEEP LEARNING';color='#f59e0b';}
+  else{emoji='💪';title='KEEP TRYING!';color='#f97316';}
+  const stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+
+  document.getElementById('resEmoji').textContent=emoji;
+  document.getElementById('resTitle').textContent=title;
+  document.getElementById('resScore').textContent=score;
+  document.getElementById('resScore').style.color=color;
+  document.getElementById('resFrac').textContent=`out of ${total} flags`;
+  document.getElementById('resStars').textContent=[0,1,2].map(i=>i<stars?'⭐':'☆').join(' ');
+  document.getElementById('resPct').textContent=`Accuracy: ${pct}% · ${lives} ❤️ remaining`;
+
+  const um=document.getElementById('unlockMsg');
+  const nb=document.getElementById('nextLvlBtn');
+
+  if(nextId){
+    const nextMeta=WORLD_META.find(l=>l.id===nextId);
+    um.style.display='block';
+    um.textContent=`🔓 Level ${nextId}: ${nextMeta.name} unlocked!`;
+    nb.style.display='inline-flex';
+    nb.textContent=`▶ Level ${nextId}: ${nextMeta.name}`;
+    nb.onclick=()=>startLevel(nextId);
+  } else {
+    um.style.display='none';
+    nb.style.display='none';
+  }
+
+  showScreen('results');
+}
+
+// ── Wire buttons ──
+document.getElementById('backBtn').addEventListener('click',()=>showScreen('home'));
+document.getElementById('retryBtn').addEventListener('click',()=>startLevel(curLevel.id));
+document.getElementById('homeBtn2').addEventListener('click',()=>{ buildHome(); showScreen('home'); });
+document.getElementById('goRetry').addEventListener('click',()=>startLevel(curLevel.id));
+document.getElementById('goHome').addEventListener('click',()=>{ buildHome(); showScreen('home'); });
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").then(()=>console.log("SW registered")).catch(console.error);}</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "World Flags Quiz",
+  "short_name": "Flags Quiz",
+  "description": "Test your knowledge of world flags across 8 levels!",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#030712",
+  "theme_color": "#f59e0b",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["games", "education"],
+  "lang": "en",
+  "scope": "/"
+}

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Flags Quiz — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#030712;color:#f9fafb;font-family:'Nunito',sans-serif;min-height:100vh;padding:1.5rem 1rem 3rem;}
+
+.header{display:flex;align-items:center;justify-content:space-between;max-width:1000px;margin:0 auto 1.5rem;flex-wrap:wrap;gap:.8rem;}
+.header-title{font-family:'Bebas Neue',cursive;font-size:1.8rem;letter-spacing:.06em;background:linear-gradient(135deg,#f59e0b,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-sub{font-size:.65rem;color:#6b7280;letter-spacing:.15em;text-transform:uppercase;}
+.refresh-btn{background:#0f172a;border:1px solid #1e293b;color:#f9fafb;padding:.4rem .9rem;border-radius:8px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.75rem;transition:border-color .15s;}
+.refresh-btn:hover{border-color:#f59e0b;}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;max-width:1000px;margin:0 auto 1.5rem;}
+.stat-card{background:#0f172a;border:1px solid #1e293b;border-radius:11px;padding:.8rem 1rem;text-align:center;}
+.stat-num{font-family:'Bebas Neue',cursive;font-size:2rem;color:#fbbf24;line-height:1;}
+.stat-lbl{font-size:.58rem;color:#6b7280;text-transform:uppercase;letter-spacing:.1em;font-weight:700;}
+
+.section-title{max-width:1000px;margin:0 auto .6rem;font-size:.6rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#4b5563;border-bottom:1px solid #111827;padding-bottom:.3rem;}
+
+.users-grid{display:flex;flex-direction:column;gap:.7rem;max-width:1000px;margin:0 auto;}
+
+.user-card{background:#0f172a;border:1px solid #1e293b;border-radius:13px;overflow:hidden;transition:border-color .18s;}
+.user-card:hover{border-color:#374151;}
+.user-header{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;cursor:pointer;user-select:none;}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#10b981);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:1.1rem;color:#030712;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-name{font-family:'Bebas Neue',cursive;font-size:1.05rem;letter-spacing:.04em;}
+.user-meta{font-size:.6rem;color:#6b7280;font-weight:600;}
+.user-progress-bar{flex:1;max-width:160px;}
+.upb-track{height:6px;background:#1e293b;border-radius:99px;overflow:hidden;}
+.upb-fill{height:100%;background:linear-gradient(90deg,#10b981,#f59e0b);border-radius:99px;transition:width .4s;}
+.upb-lbl{font-size:.55rem;color:#6b7280;text-align:right;font-weight:700;margin-top:2px;}
+.user-chevron{color:#374151;font-size:.9rem;transition:transform .2s;flex-shrink:0;}
+.user-card.open .user-chevron{transform:rotate(90deg);}
+
+.user-levels{display:none;padding:.5rem 1rem 1rem;border-top:1px solid #111827;}
+.user-card.open .user-levels{display:block;}
+.levels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;}
+.level-pill{background:#030712;border:1px solid #1e293b;border-radius:9px;padding:.5rem .7rem;position:relative;}
+.level-pill.completed{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.05);}
+.level-pill.locked{opacity:.4;}
+.lp-name{font-size:.65rem;font-weight:800;color:#9ca3af;letter-spacing:.04em;}
+.lp-status{font-size:.72rem;font-weight:700;margin-top:.15rem;}
+.lp-score{font-family:'Bebas Neue',cursive;font-size:1.3rem;line-height:1;color:#fbbf24;}
+.lp-pct{font-size:.58rem;color:#6b7280;font-weight:700;}
+.lp-date{font-size:.52rem;color:#4b5563;margin-top:.2rem;}
+.lp-lock{font-size:1rem;text-align:center;padding:.3rem 0;}
+
+.empty{text-align:center;padding:3rem;color:#4b5563;font-size:.88rem;font-weight:600;}
+.empty-icon{font-size:2.5rem;margin-bottom:.5rem;}
+
+.delete-btn{background:transparent;border:1px solid #374151;color:#6b7280;padding:.22rem .5rem;border-radius:6px;cursor:pointer;font-size:.6rem;font-weight:700;transition:border-color .15s,color .15s;flex-shrink:0;}
+.delete-btn:hover{border-color:#ef4444;color:#fca5a5;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">🌍 Flags Quiz — Admin</div>
+    <div class="header-sub">User Progress Dashboard</div>
+  </div>
+  <button class="refresh-btn" onclick="render()">🔄 Refresh</button>
+</div>
+
+<div class="stats-row" id="statsRow"></div>
+<div class="section-title">All Players</div>
+<div class="users-grid" id="usersGrid"></div>
+
+<script>
+const LEVEL_NAMES = {
+  1:'Starter', 2:'Explorer', 3:'Globetrotter', 4:'Expert',
+  5:'Master', 6:'Legend', 7:'Ultimate', 8:'Champion', b:'US States'
+};
+const LEVEL_ICONS = {
+  1:'🌱', 2:'🧭', 3:'✈️', 4:'🎯', 5:'👑', 6:'🌍', 7:'💎', 8:'🔥', b:'🦅'
+};
+const ALL_LEVELS = [1,2,3,4,5,6,7,8,'b'];
+
+function getAllUsers(){
+  try{ return JSON.parse(localStorage.getItem('flagsAllUsers')||'[]'); }catch(e){ return []; }
+}
+function loadUser(name){
+  try{ return JSON.parse(localStorage.getItem('flagsUser_'+name.toLowerCase().trim())||'null'); }catch(e){ return null; }
+}
+function deleteUser(name){
+  if(!confirm(`Delete user "${name}"?`)) return;
+  localStorage.removeItem('flagsUser_'+name.toLowerCase().trim());
+  const all = getAllUsers().filter(u=>u!==name);
+  localStorage.setItem('flagsAllUsers', JSON.stringify(all));
+  render();
+}
+
+function timeAgo(ts){
+  if(!ts) return 'never';
+  const s = Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'just now';
+  if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+function levelsDone(user){
+  return ALL_LEVELS.filter(id=>user.levelBest && user.levelBest[id]).length;
+}
+
+function render(){
+  const names = getAllUsers();
+  const users = names.map(n=>loadUser(n)).filter(Boolean);
+
+  // Stats
+  const totalCompleted = users.reduce((s,u)=>s+levelsDone(u),0);
+  const avgLevels = users.length ? (totalCompleted/users.length).toFixed(1) : 0;
+  const champions = users.filter(u=>u.levelBest && u.levelBest[8]).length;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${users.length}</div><div class="stat-lbl">Players</div></div>
+    <div class="stat-card"><div class="stat-num">${totalCompleted}</div><div class="stat-lbl">Levels Completed</div></div>
+    <div class="stat-card"><div class="stat-num">${avgLevels}</div><div class="stat-lbl">Avg Levels / Player</div></div>
+    <div class="stat-card"><div class="stat-num">${champions}</div><div class="stat-lbl">Champions 🔥</div></div>
+  `;
+
+  const grid = document.getElementById('usersGrid');
+  if(!users.length){
+    grid.innerHTML=`<div class="empty"><div class="empty-icon">🌍</div>No players yet.<br>Open the quiz and enter a name to start tracking.</div>`;
+    return;
+  }
+
+  // Sort by last played
+  users.sort((a,b)=>(b.lastPlayed||0)-(a.lastPlayed||0));
+
+  grid.innerHTML = users.map(u=>{
+    const done = levelsDone(u);
+    const pct = Math.round(done / ALL_LEVELS.length * 100);
+    const unlocked = new Set(u.unlocked||[1,'b']);
+
+    const levelCards = ALL_LEVELS.map(id=>{
+      const best = u.levelBest && u.levelBest[id];
+      const isUnlocked = unlocked.has(id);
+      const cls = best ? 'completed' : (!isUnlocked ? 'locked' : '');
+      return `<div class="level-pill ${cls}">
+        <div class="lp-name">${LEVEL_ICONS[id]} ${LEVEL_NAMES[id]}</div>
+        ${best
+          ? `<div class="lp-score">${best.score}<span style="font-size:.6rem;color:#6b7280">/${best.total}</span></div>
+             <div class="lp-pct">${best.pct}% best</div>
+             <div class="lp-date">${timeAgo(best.date)}</div>`
+          : isUnlocked
+            ? `<div class="lp-status" style="color:#6b7280;font-size:.7rem">Not played yet</div>`
+            : `<div class="lp-lock">🔒</div>`
+        }
+      </div>`;
+    }).join('');
+
+    return `<div class="user-card" id="uc_${u.name}">
+      <div class="user-header" onclick="toggleCard('${u.name}')">
+        <div class="user-avatar">${u.name[0].toUpperCase()}</div>
+        <div class="user-info">
+          <div class="user-name">${u.name}</div>
+          <div class="user-meta">Last active: ${timeAgo(u.lastPlayed)} · ${done}/${ALL_LEVELS.length} levels done</div>
+        </div>
+        <div class="user-progress-bar">
+          <div class="upb-track"><div class="upb-fill" style="width:${pct}%"></div></div>
+          <div class="upb-lbl">${pct}% complete</div>
+        </div>
+        <button class="delete-btn" onclick="event.stopPropagation();deleteUser('${u.name}')">✕</button>
+        <span class="user-chevron">›</span>
+      </div>
+      <div class="user-levels">
+        <div class="levels-grid">${levelCards}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(name){
+  const card = document.getElementById('uc_'+name);
+  card.classList.toggle('open');
+}
+
+render();
+</script>
+</body>
+</html>
